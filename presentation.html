@@ -688,9 +688,9 @@ mcp.run()</code></pre>
   <h1>Identity, access<br>&amp; trust</h1>
   <p class="subtitle" style="margin-top:14px;">Who is this agent acting for, what may it touch, and what must it <strong>never hold</strong>?</p>
   <aside class="notes">
-    What you just saw has a lot of plumbing behind it. Before an agent does anything useful on a
-    shared facility, the facility has to answer three questions: who is this, what may it touch,
-    and what must it never hold. That's this section.
+    What you just saw has a lot of plumbing behind it. This is the gate at the top of the one
+    road. Before an agent does anything useful on a shared facility, the facility has to answer:
+    who is this, what may it touch, and what must it never hold. That's this section.
   </aside>
 </section>
 
@@ -721,24 +721,24 @@ mcp.run()</code></pre>
         <p class="flow-arrow" style="margin:0; font-size:16pt;">&#8594;</p>
         <div class="node fill" style="flex:1.5; font-size:12.5pt; padding:8px 6px;">Gateway + broker<span class="sub">authn &middot; authz &middot; audit</span></div>
         <p class="flow-arrow" style="margin:0; font-size:16pt;">&#8594;</p>
-        <div class="node" style="flex:1.3; font-size:12.5pt; padding:8px 6px;">Domain MCP<span class="sub">Rucio, AMI, &hellip;</span></div>
+        <div class="node" style="flex:1.3; font-size:12.5pt; padding:8px 6px;">Domain MCP<span class="sub">data, batch, notebooks</span></div>
         <p class="flow-arrow" style="margin:0; font-size:16pt;">&#8594;</p>
-        <div class="node" style="flex:1.4; font-size:12.5pt; padding:8px 6px;">Credential custodians<span class="sub">VOMS &middot; krb5 &middot; condor</span></div>
+        <div class="node" style="flex:1.4; font-size:12.5pt; padding:8px 6px;">Credential custodians<span class="sub">grid &middot; Kerberos &middot; HTCondor</span></div>
         <p class="flow-arrow" style="margin:0; font-size:16pt;">&#8594;</p>
-        <div class="node" style="flex:1.3; font-size:12.5pt; padding:8px 6px;">Scientific service<span class="sub">grid &middot; KDC &middot; schedd</span></div>
+        <div class="node" style="flex:1.3; font-size:12.5pt; padding:8px 6px;">Scientific service<span class="sub">storage &middot; KDC &middot; scheduler</span></div>
       </div>
     </div>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:22px;">
       <div class="card compact">
         <h3 style="font-size:14pt;">The MCP layer</h3>
         <ul>
-          <li><a href="https://github.com/kratsg/rucio-mcp"><code>rucio-mcp</code></a> &middot; datasets, 45 tools</li>
-          <li><a href="https://github.com/kratsg/ami-mcp"><code>ami-mcp</code></a> &middot; metadata, 11 tools + a query DSL</li>
-          <li><a href="https://github.com/maniaclab/af-jupyterlab-mcp"><code>af-jupyterlab-mcp</code></a> &middot; notebooks, 22 tools</li>
+          <li><a href="https://github.com/kratsg/rucio-mcp"><code>rucio-mcp</code></a> &middot; where files live, 43 tools</li>
+          <li><a href="https://github.com/kratsg/ami-mcp"><code>ami-mcp</code></a> &middot; dataset metadata, 13 tools</li>
+          <li><a href="https://github.com/maniaclab/af-jupyterhub-mcp"><code>af-jupyterhub-mcp</code></a> &middot; notebooks, 76 tools</li>
           <li><a href="https://github.com/maniaclab/af-filesystem-mcp"><code>af-filesystem-mcp</code></a> &middot; 4 read-only tools</li>
-          <li><a href="https://github.com/bbockelm/golang-htcondor"><code>condor-mcp</code></a> &middot; batch jobs, 25 tools</li>
-          <li><a href="https://github.com/maniaclab/atlas-search-mcp-bridge"><code>atlas-search-mcp-bridge</code></a> &middot; ATLAS OpenSearch</li>
-          <li><a href="https://github.com/maniaclab/servicex-mcp"><code>servicex-mcp</code></a> &middot; columnar delivery</li>
+          <li><a href="https://github.com/bbockelm/golang-htcondor"><code>condor-mcp</code></a> &middot; batch jobs, 42 tools</li>
+          <li><a href="https://github.com/maniaclab/atlas-search-mcp-bridge"><code>atlas-search-mcp-bridge</code></a> &middot; doc search, 5 tools</li>
+          <li><a href="https://github.com/maniaclab/servicex-mcp"><code>servicex-mcp</code></a> &middot; columnar delivery, 10 tools</li>
           <li class="text-muted"><code>panda-mcp</code> &middot; coming soon</li>
         </ul>
       </div>
@@ -755,7 +755,7 @@ mcp.run()</code></pre>
       </div>
     </div>
   </div>
-  <div class="footnote">7 services behind one gateway &middot; 124 tools &middot; 6 credential types (live gateway snapshot, 2026&#8209;09&#8209;05) &middot; ~1000 AF users &middot; &darr; architecture overview</div>
+  <div class="footnote">8 services behind one gateway &middot; ~200 tools on my account &middot; 6 credential types (live gateway snapshot, 2026&#8209;12&#8209;01) &middot; ~1000 AF users &middot; &darr; architecture overview</div>
   <aside class="notes">
     What you just saw had a lot of plumbing behind it, so let me unpack it.
     Start with the three-box diagram every MCP tutorial draws, because it's true: agent, server,
@@ -763,17 +763,16 @@ mcp.run()</code></pre>
     it actually runs in production. The user authenticated through Keycloak, the agent holds a
     personal access token, the gateway authenticates and authorizes once, a broker mints a
     short-lived identity token for exactly one backend, the backend redeems it for a real
-    credential from a custodial service, and only then does the schedd or Rucio hear about it.
+    credential from a custodial service, and only then does the scheduler or the data catalog hear about it.
     Every box in that second row exists because something broke without it.
     Below is what's actually deployed. The MCP layer: services across data management,
-    metadata, notebooks, filesystems, batch jobs through Brian Bockelman's condor MCP, and a
-    bridge to CERN's OpenSearch MCP that exists only to translate authentication, and ServiceX
-    for columnar data delivery. PanDA is next. The credential layer: the platform itself, the
-    token services, which are deliberately not MCPs, and the shared library that ties them
-    together. 124 tools, for roughly a thousand AF users.
+    metadata, notebooks, filesystems, batch jobs through Brian Bockelman's HTCondor MCP, a
+    bridge to a documentation-search service that exists only to translate authentication, and
+    ServiceX for columnar data delivery. The credential layer: the platform itself, the token
+    services, which are deliberately not MCPs, and the shared library that ties them together.
+    About two hundred tools on my account, for roughly a thousand facility users.
     One design point: when a backend goes down, its tools disappear from the tool list instead
-    of failing at call time. The day I snapshotted this, OpenSearch was down and its fourteen
-    tools were honestly absent.
+    of failing at call time, so the agent never plans around a service that isn't there.
   </aside>
 </section>
 
@@ -1000,7 +999,7 @@ async def create_jupyter_server(
       <div>
         <ul style="margin-top:6px;">
           <li><strong>No tool takes a username.</strong> The schema cannot express "read bob's files"</li>
-          <li><strong>One rule, different ways to implement, e.g.:</strong> k8s owner labels &middot; kernel uid/gid &middot; the VOMS nickname in your proxy</li>
+          <li><strong>One rule, different ways to implement, e.g.:</strong> k8s owner labels &middot; kernel uid/gid &middot; the identity in your grid proxy</li>
           <li><strong>Who you are comes from the identity provider (e.g. Keycloak) on every call</strong>, not from what a token claims</li>
         </ul>
         <div class="callout" style="margin-top:10px;">
@@ -1016,8 +1015,10 @@ async def create_jupyter_server(
     parameter anywhere. The user is whoever the verified token says, full stop. An LLM argument
     can be hallucinated or injected; a verified claim can't.
     One rule, implemented differently per backend: Kubernetes owner labels for notebooks, an
-    actual setuid subprocess for the filesystem so the kernel does the enforcement, and the VOMS
-    nickname inside your redeemed grid proxy for Rucio and AMI.
+    actual setuid subprocess for the filesystem so the kernel does the enforcement, and the
+    identity inside your redeemed grid proxy for the data catalog and metadata services. That
+    middle one is the mountain lesson again: where it matters, push enforcement down to the
+    kernel instead of trusting a string.
     And one sharpening: even the token doesn't carry authority. Who you are, your groups and your
     unix identity, is looked up from the identity provider, Keycloak in my case, on every call,
     rather than trusted from token contents. That's what makes removing someone from a group take
@@ -1033,7 +1034,7 @@ async def create_jupyter_server(
     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:18px;">
       <div class="card">
         <h3>Lifetime == one call</h3>
-        <p style="font-size:13.5pt;">e.g. a VOMS proxy or Kerberos ticket: fetch it &rarr; 0600 temp file &rarr; one backend call &rarr; delete it. The MCP server keeps nothing.</p>
+        <p style="font-size:13.5pt;">e.g. a grid proxy or Kerberos ticket: fetch it &rarr; 0600 temp file &rarr; one backend call &rarr; delete it. The MCP server keeps nothing.</p>
       </div>
       <div class="card">
         <h3>Exchange, never forward</h3>
@@ -1129,7 +1130,7 @@ mint_ticket(claims[<span class="cmt">"sub"</span>])
 <section>
 
 
-<!-- PERMISSIONS / RBAC (stack: +config and audit DEEP-DIVE) (af-mcp-platform v0.4.0) -->
+<!-- PERMISSIONS / RBAC (stack: +config and audit DEEP-DIVE) (af-mcp-platform v0.12.2) -->
 <section id="p-rbac">
   <h2>The gateway decides what an agent <span class="accent">can</span> do</h2>
   <div class="content" style="gap:16px;">
@@ -1140,11 +1141,11 @@ mint_ticket(claims[<span class="cmt">"sub"</span>])
       </div>
       <div class="card teal">
         <h3><i class="fa-solid fa-key card-icon" style="font-size:15pt;"></i> Scoped access tokens</h3>
-        <p style="font-size:13pt;">PATs carry a subset of your permissions, checked every call. 90-day default expiry, revocable, audited. A PAT can&rsquo;t mint PATs.</p>
+        <p style="font-size:13pt;">PATs carry a subset of your permissions, checked every call. 90-day default expiry, revocable by you or an admin, audited. A PAT can&rsquo;t mint PATs.</p>
       </div>
       <div class="card teal">
         <h3><i class="fa-solid fa-user-shield card-icon" style="font-size:15pt;"></i> Privileged actions are explicit</h3>
-        <p style="font-size:13pt;">Shell into a job: admins only. Rucio rule changes: <code>manage_data</code>. Some tools are excluded entirely. Backend annotations don&rsquo;t grant access.</p>
+        <p style="font-size:13pt;">Shell into a job: admins only. Moving data: <code>manage_data</code>. Some tools are excluded entirely. Backend annotations don&rsquo;t grant access.</p>
       </div>
       <div class="card">
         <h3><i class="fa-solid fa-scale-balanced card-icon" style="font-size:15pt;"></i> Skills advise, MCP enforces</h3>
@@ -1153,10 +1154,13 @@ mint_ticket(claims[<span class="cmt">"sub"</span>])
     </div>
     <blockquote style="font-size:26pt; margin-top:8px;">A skill tells the agent what it <em>should</em> do; the gateway decides what it <strong>can</strong> do.</blockquote>
   </div>
-  <div class="footnote"><a href="https://github.com/maniaclab/af-mcp-platform">af-mcp-platform</a> v0.4.0: <code>authorization/base.py</code>, <code>api/tokens.py</code>, <code>mcp/instructions.py</code> &middot; &darr; the config and the audit record</div>
+  <div class="footnote"><a href="https://github.com/maniaclab/af-mcp-platform">af-mcp-platform</a> v0.12.2: <code>authorization/base.py</code>, <code>api/tokens.py</code>, <code>mcp/instructions.py</code> &middot; &darr; the config and the audit record</div>
   <aside class="notes">
     One slide on security, because once an agent can act, the question is what it is allowed to
-    do, and where that decision lives.
+    do, and where that decision lives. This is the guard at the gate, and unlike the deny rules
+    on the mountain, it's on the facility's side where the agent can't write around it.
+    First, the gate itself: membership in one access group is required to use the platform at
+    all, so the facility decides who gets on the road.
     Permissions, not prompts. Your identity provider groups map to named permissions, and every
     permission is typed as a read or a state change. Each tool maps to a permission. If a backend
     adds a new tool and nobody has mapped it, it ships disabled for everyone. And the tool list is
@@ -1166,9 +1170,9 @@ mint_ticket(claims[<span class="cmt">"sub"</span>])
     subset is intersected with your live permissions on every call, so it can only narrow; if you
     leave a group, your tokens lose it too. Ninety days by default, revocable, only the hash is
     stored, every call is audited with the token id, and a token can't mint more tokens, so one
-    leak can't become self-renewing.
-    Privileged actions are explicit. Shelling into a running job is admins only; changing Rucio
-    rules needs manage_data; advertising to the HTCondor collector is excluded from the platform
+    leak can't become self-renewing. Admins can find a user and revoke their tokens too.
+    Privileged actions are explicit. Shelling into a running job is admins only; changing where
+    data is replicated needs manage_data; advertising to the HTCondor collector is excluded from the platform
     entirely. A backend can annotate its own tools as read-only, and we lint that against policy,
     but we never trust it to make an access decision.
     And the one I most want you to take away: skills advise, the MCP layer enforces. Our own
@@ -1319,12 +1323,10 @@ aggregator:
     of it sits upstream of every experiment, so modest wins compound.
   </aside>
 </section>
-</section>
 
-<!-- LESSONS LEARNED (stack: what breaks with many MCPs, +interface/errors/context DEEP-DIVES, +negative-lessons BACKUP) (PyHEP.dev) -->
-<section>
+<!-- BACKUP: LESSONS LEARNED (what breaks with many MCPs, +interface/errors/context DEEP-DIVES, +negative-lessons BACKUP) (PyHEP.dev) -->
 <section id="platform-scale">
-  <p class="kicker">Lessons learned</p>
+  <p class="kicker">Backup</p>
   <h2>What breaks with <span class="accent">many MCPs</span></h2>
   <div class="content" style="gap:14px; justify-content:center;">
     <p class="kicker" style="margin:0;">Design decisions baked into the AF MCP Platform</p>
@@ -1539,7 +1541,7 @@ Pass `offset=50` to see more.</code></pre>
   <p class="section-num">04</p>
   <h1>Beyond one facility</h1>
   <aside class="notes">
-    Last section: why none of this is specific to UChicago, or to ATLAS.
+    Last section: why none of this is specific to UChicago, or to particle physics.
   </aside>
 </section>
 
@@ -1553,12 +1555,12 @@ Pass `offset=50` to see more.</code></pre>
       <div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
           <div class="card"><h3 style="font-size:15pt;"><i class="fa-solid fa-gears"></i> Reasoning engine</h3>
-            <p style="font-size:12.5pt;">Orchestration, routing, guardrails. Written once. Model- and experiment-agnostic. <span class="tag slate">shared</span></p></div>
+            <p style="font-size:12.5pt;">Orchestration, routing, guardrails. Written once. Model- and science-agnostic. <span class="tag slate">shared</span></p></div>
           <div class="card teal"><h3 style="font-size:15pt;"><i class="fa-solid fa-book-atlas"></i> Playbook</h3>
             <p style="font-size:12.5pt;">Which MCPs/backends, the system prompt/<code>CLAUDE.md</code>, the knowledge corpus. <span class="tag">swappable</span></p></div>
         </div>
         <div class="callout teal" style="margin-top:14px;">
-          <p style="font-size:13pt;">A new facility or experiment writes only the <strong>playbook</strong>.</p></div>
+          <p style="font-size:13pt;">A new facility or science writes only the <strong>playbook</strong>.</p></div>
       </div>
       <div>
         <div class="shot filled light" style="min-height:0;">
@@ -1573,9 +1575,9 @@ Pass `offset=50` to see more.</code></pre>
   <aside class="notes">
     Why it ports, in one picture. Split the system into a reasoning engine and a playbook. The
     engine is orchestration, routing, and guardrails: written once, agnostic to the model and the
-    experiment. The playbook is the swappable part: which MCP servers and backends, the system
-    prompt, the knowledge corpus. A new facility or experiment writes a thin playbook, not a whole
-    stack.
+    science. The playbook is the swappable part: which MCP servers and backends, the system
+    prompt, the knowledge corpus. A new facility, a light source, an HPC center, a lab cluster,
+    writes a thin playbook, not a whole stack.
     The sports analogy, if it helps: the engine is the coach, the playbook is the game plan, the
     agents are the athletes, the services are the equipment, and the gateway is the stadium
     entrance. The goal is to stop everyone re-developing the same agentic tooling in parallel.
@@ -1629,10 +1631,11 @@ Pass `offset=50` to see more.</code></pre>
         </ul>
       </div>
       <div class="card teal">
-        <h3><i class="fa-solid fa-atom card-icon" style="font-size:15pt;"></i> Across experiments</h3>
+        <h3><i class="fa-solid fa-atom card-icon" style="font-size:15pt;"></i> Across facilities</h3>
         <ul>
-          <li>rucio-mcp already serves ATLAS, CMS, DUNE, ESCAPE: the domain layer is VO-agnostic</li>
-          <li>Transplant the <strong>shape</strong> (broker + custodians + config-only services), not the CERN-specific code</li>
+          <li>rucio-mcp already serves ATLAS, CMS, DUNE, ESCAPE: the domain layer isn&rsquo;t tied to one community</li>
+          <li>Any facility can run the platform with its own sign-in, groups, and services (Keycloak today)</li>
+          <li>Transplant the <strong>shape</strong> (gateway + broker + custodians + config-only services), not the CERN-specific code</li>
         </ul>
       </div>
     </div>
@@ -1648,10 +1651,13 @@ Pass `offset=50` to see more.</code></pre>
     the feature; the write-up is committed next to the code. Same story with the OAuth metadata
     fallback I deleted after a different client choked on it. Standard auth, standard
     transports, nothing provider-specific: that's what "works across providers" costs.
-    Across experiments: rucio-mcp is already multi-VO because Rucio is, and the whole facility
-    shape, broker, custodians, config-only services, transplants to any lab. What doesn't
+    Across facilities: rucio-mcp is already multi-community because Rucio is, and the whole
+    facility shape, gateway, broker, custodians, config-only services, is meant to transplant.
+    The platform is open source, and any facility can run it with its own sign-in, groups and
+    services; honestly, Keycloak is the only identity provider supported today. What doesn't
     transplant is the CERN-specific plumbing, and that's fine: it's all behind one provider
-    interface and per-service config.
+    interface and per-service config. For a DOE audience: the services behind your gateway
+    would be different, a scheduler, a data portal, a beamline catalog, but the gate is the same.
     If you take one sentence home, take the abstract's: interoperable tool interfaces will
     matter more than model-specific integrations.
   </aside>
@@ -1799,7 +1805,7 @@ oidc_audience = rucio</code></pre>
       <h3 style="font-size:16pt; margin:0 0 12px 0;">Open questions</h3>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px 30px;">
         <p style="margin:0; font-size:14pt; border-left:3px solid var(--maroon); padding-left:12px;"><i class="fa-solid fa-shield-halved" style="color:var(--maroon);"></i> How do we evaluate, and secure, an agent that acts?</p>
-        <p style="margin:0; font-size:14pt; border-left:3px solid var(--teal); padding-left:12px;"><i class="fa-solid fa-sitemap" style="color:var(--teal);"></i> How should facilities expose context?</p>
+        <p style="margin:0; font-size:14pt; border-left:3px solid var(--teal); padding-left:12px;"><i class="fa-solid fa-microchip" style="color:var(--teal);"></i> Where should enforcement live: harness, gateway, or kernel?</p>
         <p style="margin:0; font-size:14pt; border-left:3px solid var(--maroon); padding-left:12px;"><i class="fa-solid fa-map-location-dot" style="color:var(--maroon);"></i> How do we share context between facilities, and keep it true?</p>
         <p style="margin:0; font-size:14pt; border-left:3px solid var(--teal); padding-left:12px;"><i class="fa-solid fa-box" style="color:var(--teal);"></i> What makes an environment truly portable, and maintainable?</p>
         <p style="margin:0; font-size:14pt; border-left:3px solid var(--maroon); padding-left:12px;"><i class="fa-solid fa-coins" style="color:var(--maroon);"></i> Who pays for inference, and is that fair?</p>
@@ -1807,25 +1813,28 @@ oidc_audience = rucio</code></pre>
       </div>
     </div>
     <blockquote style="font-size:22pt; margin-top:4px;">Design the interface for the model; design the architecture for the credential.</blockquote>
-    <p class="text-center" style="margin:0; font-size:15pt;"><i class="fa-brands fa-github"></i> <a href="https://github.com/maniaclab/af-mcp-platform">maniaclab/af-mcp-platform</a></p>
+    <p class="text-center" style="margin:0; font-size:15pt;"><i class="fa-brands fa-github"></i> <a href="https://github.com/maniaclab/af-mcp-platform">maniaclab/af-mcp-platform</a> &nbsp;&middot;&nbsp; <i class="fa-solid fa-book"></i> <a href="https://maniaclab.uchicago.edu/af-mcp-platform/">docs</a></p>
   </div>
-  <div class="footnote">Giordon Stark &middot; kratsg &middot; Knowledge Bases and Agents for CERN 2026 &middot; lessons learned: <a href="https://github.com/kratsg/2026-10-19-cern-kbna/blob/main/mcp-design-talk.md">mcp-design-talk.md</a> &middot; slides AI-assisted by Claude (Anthropic)</div>
+  <div class="footnote">Giordon Stark &middot; kratsg &middot; DOE Python Exchange 2026 &middot; lessons learned: <a href="https://github.com/kratsg/2026-12-02-doepy/blob/main/mcp-design-talk.md">mcp-design-talk.md</a> &middot; slides AI-assisted by Claude (Anthropic)</div>
   <aside class="notes">
-    To close. Swap the model and the harness freely; what makes an agent useful and safe on a
-    shared facility is the layer we run: context, identity, credentials, and permissions. And that
+    To close. Back to the mountain: guards on the road are advice to a determined hiker, so move
+    the agent off the mountain and make the one road in a gate the facility controls. Swap the
+    model and the harness freely; what makes an agent useful and safe on a shared facility is the
+    layer we run: context, identity, credentials, and permissions. And that
     layer ports. The shape, a gateway, a broker, custodians next to each root secret, services
     added by config, transplants to the next facility.
     What I don't know yet, and I'd love your answers. First, evaluation: how do we evaluate, and
     secure, an agent that acts on a facility? Human gates, isolation, brokering so it never holds
     a raw secret, and a trust ladder where an eval harness decides when it gets promoted. We have
-    pieces of that, not the whole thing. How should a facility expose context, one MCP per service
-    or a gateway that owns identity? How do we share context between facilities instead of
+    pieces of that, not the whole thing. Where should enforcement live? Deny rules in the harness
+    are advice; the gateway enforces for anything through MCP; and for agents that really need a
+    shell on the facility, it has to be the kernel, sandboxes, containers, eBPF. How do we share context between facilities instead of
     everyone forking it, and who keeps it true? What makes an environment portable and
     maintainable, so the agent's work still runs next year? Who pays for inference, and is that
     fair: hosted frontier models versus open weights on facility GPUs, and equitable access as
     policy. And what should become standard across sciences?
     Still hard, honestly: more backends behind the broker, PanDA is next; hard-denying commands
-    for an agent with a shell; and testing against the real services, because mocks never caught
+    for an agent with a shell, which is the mountain problem; and testing against the real services, because mocks never caught
     the failures that actually bit me.
     The sticky-note version: design the interface for the model, design the architecture for the
     credential. Thanks, happy to take questions.
