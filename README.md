@@ -1,26 +1,32 @@
-# The Facility Is the Context: Building an MCP Platform for Scientific Computing
+# The Facility Is the Context: Agentic Computing Infrastructure for Analysis at Scale
 
-Slides by Giordon Stark (University of Chicago) for **Knowledge Bases and Agents for CERN**
-(CERN, 19–23 October 2026), session "Evaluation for Operations and MCP", 19 October 2026. About
-30 minutes including a live demo of the AF MCP Platform at UChicago, in a 45-minute slot.
+Slides by Giordon Stark (University of Chicago) for the **Python Exchange for Department of
+Energy staff** (DOEPy), 2 December 2026. About 30 minutes including a live demo of the AF MCP
+Platform at UChicago, then questions.
 
-**▶ View the deck:** https://kratsg.github.io/2026-10-19-cern-kbna/
-**▶ Contribution page:** https://indico.cern.ch/event/1716863/contributions/7317471/
-**▶ Demo prompt:** https://gist.github.com/kratsg/6956cf796e269c5d13cb2835e72ee664
+**▶ View the deck:** https://kratsg.github.io/2026-12-02-doepy/
+**▶ Python Exchange:** https://meetup.doepy.org
+**▶ Demo prompt:** [`demo-prompt.md`](demo-prompt.md)
+**▶ Platform docs:** https://maniaclab.uchicago.edu/af-mcp-platform/
 
 The big picture: the model and the harness are swappable; what makes an agent useful (and
 safe to trust) on a shared facility is reliable, secure access to the software, data,
-workflows, and identities it already has. The deck follows the Nikhef
+workflows, and identities it already has. It opens with a lab on a
+mountain: roads with gates and guards but no sealed perimeter, which is what harness deny rules
+are to an agent with an interpreter, so the agent moves off the facility and MCP through a
+credential-brokering gateway becomes the one road in. Then the deck follows the Nikhef
 colloquium's layout: the thesis, the vocabulary (agent, MCP server, skill, harness), what runs
 today plus a live demo, identity / credentials / permissions on a shared facility, and why that
 layer ports beyond one facility. The demo is analysis work; the same platform is configured for
-operations work too. The slides are drawn from four earlier talks:
+operations work too. The talk is recorded and posted publicly, so the demo uses only
+public-safe calls. The slides are drawn from earlier talks:
 
 - the Nikhef colloquium, 2026-07-01 ([deck](https://kratsg.github.io/2026-07-01-nikhef-colloquium/))
 - PyHEP.dev 2026, 2026-09-07 ([repo](https://github.com/kratsg/2026-09-08-pyhepdev-mcp))
 - the UH AI rap session, 2026-09-24 ([repo](https://github.com/kratsg/2026-09-24-uhawaii-colloquium-rap)),
   itself drawing on ATLAS AMG Weekly, 2026-09-04 ("Towards Agentic Analysis")
-- the HTCondor Workshop Autumn 2026, 2026-10-01 ([repo](https://github.com/kratsg/2026-10-01-htcondor-eu)),
+- the HTCondor Workshop Autumn 2026, 2026-10-01 ([repo](https://github.com/kratsg/2026-10-01-htcondor-eu))
+- Knowledge Bases and Agents for CERN, 2026-10-19 ([repo](https://github.com/kratsg/2026-10-19-cern-kbna)),
   the starting point of this repo
 
 The research behind every claim, with commit-level citations, is in
@@ -29,29 +35,31 @@ The research behind every claim, with commit-level citations, is in
 ## The slides
 
 1. `title` (0.5 min)
-2. `prompt`: from prompt to discovery, "what is needed behind this URL?" (AMG Weekly) (1)
-3. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
-4. `divider-1` · **01 Vocabulary**
-5. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (Nikhef) (1.5)
-6. `what-is-mcp` (+ `what-is-mcp-build` backup) (1.5)
-7. `capabilities` (+ `arch-quiet` backup): MCP = arms and hands, skills = expertise (1)
-8. `divider-2` · **02 Running today**
-9. `proof-tour` (+ `proof-multiexp` backup): managed context, marketplace, data MCPs, condor-mcp, servicex-mcp, Jupyter (Nikhef) (1.5)
-10. `facility-native`: convenient, secure, auditable (*flex*, cut first) (1)
-11. `demo`: portal walk-through + the gist prompt; demo = analysis, platform = ops-configurable (6)
-12. `divider-3` · **03 Identity, access & trust**
-13. `naive-vs-real` (+ `gateway-overview`): tutorial vs production chain (1.5)
-14. `trace` (+ `topology`, `trace-steps`): animated gateway, infrastructure-as-config (1.5)
-15. `p-identity`: identity is ambient, never an argument (1.5)
-16. `p-credentials` (+ `p-credentials-custodians`): credentials out of the MCP, secrets in the vault (1.5)
-17. `p-rbac` (+ `p-rbac-detail`, `ops`, `agenda-fabric`): the gateway decides what an agent *can* do; skill-vs-gateway hero line (af-mcp-platform v0.4.0) (1.5)
-18. `platform-scale` (+ `interface-problem`, `p-errors`, `p-context`, `platform-scale-lessons`): what breaks with many MCPs (1.5)
-19. `divider-4` · **04 Beyond one facility**
-20. `arch-playbook` (+ `arch-intent` backup): same engine, different playbook (Nikhef) (1)
-21. `interop` (+ `interop-spec`, `escape`, `iris-osg`, `appropriate` backups): interfaces that travel (1.5)
-22. `close` (+ `agenda-skills-commons`, `considerations` backups): facility-aware collaborator, open questions (evaluation first; inference equity and portable/maintainable environments stay), the sticky-note line, af-mcp-platform link (2)
+2. `prompt`: from prompt to discovery, "what is needed behind this URL?" (1)
+3. `mountain`: a lab on a mountain, gated roads but no sealed perimeter; an agent is a determined hiker (1)
+4. `guardrails`: harness deny rules are the road guards; an allowed interpreter walks around them (1.5)
+5. `off-mountain`: move the agent off the facility; MCP through the gateway is the one road in (1)
+6. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
+7. `divider-1` · **01 Vocabulary**
+8. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (1)
+9. `what-is-mcp` (1)
+10. `what-is-mcp-build` (+ `capabilities`, `arch-quiet` backups): an MCP server is a Python function (FastMCP) (1.5)
+11. `divider-2` · **02 Running today**
+12. `proof-tour` (+ `proof-multiexp` backup): managed context, marketplace, data, batch, columnar, Jupyter (1)
+13. `facility-native`: convenient, secure, auditable (1)
+14. `demo`: portal walk-through + `demo-prompt.md`; demo = analysis, platform = ops-configurable (6)
+15. `divider-3` · **03 Identity, access & trust**
+16. `naive-vs-real` (+ `gateway-overview`): tutorial vs production chain; live snapshot 2026-12-01 (1.5)
+17. `trace` (+ `topology`, `trace-steps`): animated gateway, infrastructure-as-config (1)
+18. `p-identity`: identity is ambient, never an argument (1)
+19. `p-credentials` (+ `p-credentials-custodians`): credentials out of the MCP, secrets in the vault (1.5)
+20. `p-rbac` (+ `p-rbac-detail`, `ops`, `agenda-fabric`, and the `platform-scale` lessons: `interface-problem`, `p-errors`, `p-context`, `platform-scale-lessons`): the gateway decides what an agent *can* do (af-mcp-platform v0.12.2) (1.5)
+21. `divider-4` · **04 Beyond one facility**
+22. `arch-playbook` (+ `arch-intent` backup): same engine, different playbook (1)
+23. `interop` (+ `interop-spec`, `escape`, `iris-osg`, `appropriate` backups): interfaces that travel (1.5)
+24. `close` (+ `agenda-skills-commons`, `considerations` backups): facility-aware collaborator, open questions (evaluation first; where enforcement lives; inference equity and portable environments stay), the sticky-note line, platform + docs links (2)
 
-About 28–29 minutes on the main line including the demo; `facility-native` is the one to cut if short on time.
+About 29–30 minutes on the main line including the demo; `facility-native` is the one to cut if short on time.
 
 ## What's here
 

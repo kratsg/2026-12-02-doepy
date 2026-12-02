@@ -1,10 +1,9 @@
-# The Facility Is the Context: Building an MCP Platform for Scientific Computing
+# The Facility Is the Context: Agentic Computing Infrastructure for Analysis at Scale
 
-*Knowledge Bases and Agents for CERN · CERN, 40/S2-C01 · session "Evaluation for Operations and
-MCP" · 2026-10-19 16:15 · 45 min slot (about 30 min incl. live demo, then questions) · Giordon
-Stark (University of Chicago)*
+*Python Exchange for Department of Energy staff (DOEPy) · 2026-12-02 · about 30 min incl. live
+demo, then questions · Giordon Stark (University of Chicago)*
 
-Contribution page: <https://indico.cern.ch/event/1716863/contributions/7317471/>
+Python Exchange: <https://meetup.doepy.org>
 
 Large language model agents are becoming useful for software development and scientific
 analysis, but making them useful on shared computing infrastructure requires more than the
@@ -27,6 +26,7 @@ experiments, I will discuss what works today, the infrastructure challenges that
 what an MCP-based approach could mean for making agentic computing portable across scientific
 facilities.
 
-Drawn from: the Nikhef colloquium (2026-07-01, which sets the layout), "Model Context Protocol
-for Scientific Software" (PyHEP.dev 2026, 2026-09-07), the UH AI rap session (2026-09-24), and
-the HTCondor Workshop Autumn 2026 (2026-10-01).
+Drawn from: the Knowledge Bases and Agents for CERN talk (2026-10-19, the starting point), the
+Nikhef colloquium (2026-07-01, which sets the layout), "Model Context Protocol for Scientific
+Software" (PyHEP.dev 2026, 2026-09-07), the UH AI rap session (2026-09-24), and the HTCondor
+Workshop Autumn 2026 (2026-10-01).

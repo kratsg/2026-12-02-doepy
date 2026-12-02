@@ -1,57 +1,67 @@
 # CLAUDE.md — working on this repo
 
-This repo is a **reveal.js deck**: "The Facility Is the Context: Building an MCP Platform for
-Scientific Computing", Giordon Stark's ~30-minute talk (including a 5–6 minute live demo and a
-walk-through of mcp-portal.af.uchicago.edu) at **Knowledge Bases and Agents for CERN** (CERN,
-2026-10-19, session "Evaluation for Operations and MCP", 45-minute slot,
-https://indico.cern.ch/event/1716863/contributions/7317471/). It is **public** and
-auto-deploys to GitHub Pages (https://kratsg.github.io/2026-10-19-cern-kbna/).
+This repo is a **reveal.js deck**: "The Facility Is the Context: Agentic Computing
+Infrastructure for Analysis at Scale", Giordon Stark's ~30-minute talk (including a 5–6 minute
+live demo and a walk-through of mcp-portal.af.uchicago.edu) at the **Python Exchange for
+Department of Energy staff** (DOEPy, 2026-12-02, https://meetup.doepy.org). It is **public** and
+auto-deploys to GitHub Pages (https://kratsg.github.io/2026-12-02-doepy/).
 Read `README.md` for the audience-facing overview and `title-abstract.md` for the blurb;
 this file is for whoever edits it next.
 
-The audience is **broad** (people building knowledge bases and agents, plus operations
-people), so the main line is the big picture, laid out like the Nikhef colloquium: thesis →
-vocabulary → running today + demo → identity / access / trust → beyond one facility. Platform
+The audience is **broad and mostly not HEP** (Python users across DOE labs), so HEP jargon is
+spelled out or generalized ("where every file lives" for Rucio, "batch system" for the schedd),
+and the main line is the big picture: prompt → the lab-on-a-mountain motivation (harness deny
+rules are road guards an interpreter walks around, so move the agent off the facility and make
+MCP through the gateway the one road in) → vocabulary + a FastMCP slide → running today + demo →
+identity / access / trust (with callbacks to the mountain) → beyond one facility. Platform
 internals sit in vertical backup stacks. The demo shows analysis work; the deck says plainly
 that the same platform is configured for operations work.
+
+**The talk is recorded and posted publicly.** Nothing ATLAS/CERN-internal on the main line or
+in the demo: no internal dataset names, DSIDs, internal meeting references, or internal
+document-search results. `demo-prompt.md` is the public-safe demo prompt.
 
 **Keep it venue-neutral** so it can be reused: slides and notes never reference other talks,
 "this session", or "this room". Only `title`, `close`, and the README carry venue details.
 
-Started from the HTCondor Workshop deck (`kratsg/2026-10-01-htcondor-eu`, imported unchanged
-in the first commit), with big-picture slides ported from the Nikhef colloquium
+Started from the Knowledge Bases and Agents for CERN deck (`kratsg/2026-10-19-cern-kbna`,
+imported unchanged in the first commit), which started from the HTCondor Workshop deck
+(`kratsg/2026-10-01-htcondor-eu`) with big-picture slides ported from the Nikhef colloquium
 (`~/2026-07-01-nikhef-colloquium`), which itself drew on the PyHEP.dev 2026 MCP deck
 (`~/2026-09-08-pyhepdev-mcp`) and the UH rap-session slides
 (`~/2026-09-24-uhawaii-colloquium-rap`). The citation-grade source for every claim is
-**`mcp-design-talk.md`** (committed); the security/RBAC slide is sourced directly from
-`~/af-mcp-platform` (cited in its notes and in `mcp-design-talk.md`).
+**`mcp-design-talk.md`** (committed); the security/RBAC slide, the live tool counts, and the
+platform facts are sourced directly from `~/af-mcp-platform` (v0.12.2, its `docs/`) and the
+live gateway (`af_list_mcp_servers`, 2026-12-01).
 
 The slides:
 
 1. `title` (0.5 min)
-2. `prompt`: from prompt to discovery, "what is needed behind this URL?" (AMG Weekly) (1)
-3. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
-4. `divider-1` · **01 Vocabulary**
-5. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (Nikhef) (1.5)
-6. `what-is-mcp` (+ `what-is-mcp-build` backup) (1.5)
-7. `capabilities` (+ `arch-quiet` backup): MCP = arms and hands, skills = expertise (1)
-8. `divider-2` · **02 Running today**
-9. `proof-tour` (+ `proof-multiexp` backup): managed context, marketplace, data MCPs, condor-mcp, servicex-mcp, Jupyter (Nikhef) (1.5)
-10. `facility-native`: convenient, secure, auditable (*flex*, cut first) (1)
-11. `demo`: portal walk-through + the gist prompt; demo = analysis, platform = ops-configurable (6)
-12. `divider-3` · **03 Identity, access & trust**
-13. `naive-vs-real` (+ `gateway-overview`): tutorial vs production chain (1.5)
-14. `trace` (+ `topology`, `trace-steps`): animated gateway, infrastructure-as-config (1.5)
-15. `p-identity`: identity is ambient, never an argument (1.5)
-16. `p-credentials` (+ `p-credentials-custodians`): credentials out of the MCP, secrets in the vault (1.5)
-17. `p-rbac` (+ `p-rbac-detail`, `ops`, `agenda-fabric`): the gateway decides what an agent *can* do; skill-vs-gateway hero line (af-mcp-platform v0.4.0) (1.5)
-18. `platform-scale` (+ `interface-problem`, `p-errors`, `p-context`, `platform-scale-lessons`): what breaks with many MCPs (1.5)
-19. `divider-4` · **04 Beyond one facility**
-20. `arch-playbook` (+ `arch-intent` backup): same engine, different playbook (Nikhef) (1)
-21. `interop` (+ `interop-spec`, `escape`, `iris-osg`, `appropriate` backups): interfaces that travel (1.5)
-22. `close` (+ `agenda-skills-commons`, `considerations` backups): facility-aware collaborator, open questions (evaluation first; inference equity and portable/maintainable environments stay), the sticky-note line, af-mcp-platform link (2)
+2. `prompt`: from prompt to discovery, "what is needed behind this URL?" (1)
+3. `mountain`: a lab on a mountain, gated roads but no sealed perimeter; an agent is a determined hiker (1)
+4. `guardrails`: harness deny rules are the road guards; an allowed interpreter walks around them (1.5)
+5. `off-mountain`: move the agent off the facility; MCP through the gateway is the one road in (1)
+6. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
+7. `divider-1` · **01 Vocabulary**
+8. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (1)
+9. `what-is-mcp` (1)
+10. `what-is-mcp-build` (+ `capabilities`, `arch-quiet` backups): an MCP server is a Python function (FastMCP) (1.5)
+11. `divider-2` · **02 Running today**
+12. `proof-tour` (+ `proof-multiexp` backup): managed context, marketplace, data, batch, columnar, Jupyter (1)
+13. `facility-native`: convenient, secure, auditable (1)
+14. `demo`: portal walk-through + `demo-prompt.md`; demo = analysis, platform = ops-configurable (6)
+15. `divider-3` · **03 Identity, access & trust**
+16. `naive-vs-real` (+ `gateway-overview`): tutorial vs production chain; live snapshot 2026-12-01 (1.5)
+17. `trace` (+ `topology`, `trace-steps`): animated gateway, infrastructure-as-config (1)
+18. `p-identity`: identity is ambient, never an argument (1)
+19. `p-credentials` (+ `p-credentials-custodians`): credentials out of the MCP, secrets in the vault (1.5)
+20. `p-rbac` (+ `p-rbac-detail`, `ops`, `agenda-fabric`, and the `platform-scale` lessons: `interface-problem`, `p-errors`, `p-context`, `platform-scale-lessons`): the gateway decides what an agent *can* do (af-mcp-platform v0.12.2) (1.5)
+21. `divider-4` · **04 Beyond one facility**
+22. `arch-playbook` (+ `arch-intent` backup): same engine, different playbook (1)
+23. `interop` (+ `interop-spec`, `escape`, `iris-osg`, `appropriate` backups): interfaces that travel (1.5)
+24. `close` (+ `agenda-skills-commons`, `considerations` backups): facility-aware collaborator, open questions (evaluation first; where enforcement lives; inference equity and portable environments stay), the sticky-note line, platform + docs links (2)
 
-About 28–29 minutes on the main line including the demo; `facility-native` is the one to cut if short on time.
+About 29–30 minutes on the main line including the demo; `facility-native` is the one to cut if short on time.
 
 ## How to work on it
 
