@@ -10,9 +10,9 @@ this file is for whoever edits it next.
 
 The audience is **broad and mostly not HEP** (Python users across DOE labs), so HEP jargon is
 spelled out or generalized ("where every file lives" for Rucio, "batch system" for the schedd),
-and the main line is the big picture: prompt → the lab-on-a-mountain motivation (harness deny
+and the main line is the big picture: vocabulary + a FastMCP slide → prompt → the lab-on-a-mountain motivation (harness deny
 rules are road guards an interpreter walks around, so move the agent off the facility and make
-MCP through the gateway the one road in) → vocabulary + a FastMCP slide → running today + demo →
+MCP through the gateway the one road in) → running today + demo →
 identity / access / trust (with callbacks to the mountain) → beyond one facility. Platform
 internals sit in vertical backup stacks. The demo shows analysis work; the deck says plainly
 that the same platform is configured for operations work.
@@ -37,15 +37,15 @@ live gateway (`af_list_mcp_servers`, 2026-12-01).
 The slides:
 
 1. `title` (0.5 min)
-2. `prompt`: from prompt to discovery, "what is needed behind this URL?" (1)
-3. `mountain`: a lab on a mountain, gated roads but no sealed perimeter; an agent is a determined hiker (1)
-4. `guardrails`: harness deny rules are the road guards; an allowed interpreter walks around them (1.5)
-5. `off-mountain`: move the agent off the facility; MCP through the gateway is the one road in (1)
-6. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
-7. `divider-1` · **01 Vocabulary**
-8. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (1)
-9. `what-is-mcp` (1)
-10. `what-is-mcp-build` (+ `capabilities`, `arch-quiet` backups): an MCP server is a Python function (FastMCP) (1.5)
+2. `divider-1` · **01 Vocabulary**
+3. `vocab` (+ `vocab-watts` backup): agent, MCP server, skill, harness, plugin/marketplace (1)
+4. `what-is-mcp` (1)
+5. `what-is-mcp-build` (+ `capabilities`, `arch-quiet` backups): an MCP server is a Python function (FastMCP) (1.5)
+6. `prompt`: from prompt to discovery, "what is needed behind this URL?" (1)
+7. `mountain`: a lab on a mountain, gated roads but no sealed perimeter; an agent is a determined hiker (1)
+8. `guardrails`: harness deny rules are the road guards; an allowed interpreter walks around them (1.5)
+9. `off-mountain`: move the agent off the facility; MCP through the gateway is the one road in (1)
+10. `arch-swap` (+ `thesis` backup): model / harness / facility context; "where do my job outputs go?" (1)
 11. `divider-2` · **02 Running today**
 12. `proof-tour` (+ `proof-multiexp` backup): managed context, marketplace, data, batch, columnar, Jupyter (1)
 13. `facility-native`: convenient, secure, auditable (1)
