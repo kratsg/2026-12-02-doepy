@@ -246,10 +246,10 @@
       </div>
     </div>
   </div>
-  <div class="footnote">Everything here runs in production at the UChicago ATLAS Analysis Facility &middot; <a href="https://mcp-portal.af.uchicago.edu/">mcp-portal.af.uchicago.edu</a></div>
+  <div class="footnote">Everything here runs in production at the UChicago Analysis Facility &middot; <a href="https://mcp-portal.af.uchicago.edu/">mcp-portal.af.uchicago.edu</a></div>
   <aside class="notes">
-    So what has to be behind that URL? Start with how I think about an agent.
-    The way I think about an agent is three blocks. The model, which you can swap: frontier API or open
+    One more framing before the vocabulary, because it's why I think this is our job and not
+    the model vendors'. The way I think about an agent is three blocks. The model, which you can swap: frontier API or open
     weights you host yourself. The harness, Claude Code, Codex, Copilot, also swappable. And the third
     block, the facility's context and tools: where the data lives, how you submit jobs, who you are. That
     third block is the only durable, tractable piece, and it's the one we, the people running the
@@ -325,7 +325,7 @@
       <div class="card"><p class="card-icon"><i class="fa-solid fa-arrows-spin"></i></p><h3>Agent</h3>
         <p>A loop that uses an LLM to decide a step, call a <em>tool</em>, read the result, repeat.</p></div>
       <div class="card teal"><p class="card-icon"><i class="fa-solid fa-plug"></i></p><h3>MCP server</h3>
-        <p>Model Context Protocol: a standard adapter exposing a service (Rucio, a notebook, a DB) as <strong>tools + live context</strong> any agent can call.</p></div>
+        <p>Model Context Protocol: a standard adapter exposing a service (a data catalog, a notebook, a database) as <strong>tools + live context</strong> any agent can call.</p></div>
       <div class="card"><p class="card-icon"><i class="fa-solid fa-book"></i></p><h3>Skill</h3>
         <p><strong>Static</strong> context loaded on demand: a reusable recipe (&ldquo;how we do a fit here&rdquo;).</p></div>
       <div class="card teal"><p class="card-icon"><i class="fa-solid fa-terminal"></i></p><h3>Harness</h3>
@@ -338,13 +338,14 @@
   <aside class="notes">
     Some vocabulary, fast, because people use these words loosely. An agent is just a loop: the LLM decides a
     step, calls a tool, reads the result, and repeats. An MCP server is a standard adapter that puts
-    a service, Rucio, a notebook, a database, in front of any agent as tools plus live context. A
+    a service, a data catalog, a notebook, a database, in front of any agent as tools plus live context. A
     skill is static context the agent loads when it needs it, a recipe like "how we do a fit here".
     The harness is the app that gives the agent hands: it runs commands, wires up the MCP servers,
     and asks before it acts. Claude Code, Codex, and friends.
     Bundle skills, MCPs, and agents together and you get a plugin; a collection of plugins people
     can discover is a marketplace. Keep the skill versus MCP distinction in your head, it comes back
-    when we talk about permissions.
+    when we talk about permissions. And notice the harness is where those deny rules from the
+    mountain live.
   </aside>
 </section>
 
@@ -397,7 +398,7 @@
         <p class="mono text-muted" style="margin:0 0 2px 0; font-size:10pt;">Python &middot; subprocess &middot; REST</p>
         <p class="flow-arrow" style="margin:0;">&#10231;</p>
       </div>
-      <div class="node slate" style="flex:1.2;">Existing library or service<span class="sub">rucio.client, pyAMI, HTCondor, &hellip;</span></div>
+      <div class="node slate" style="flex:1.2;">Existing library or service<span class="sub">your Python package, a database, HTCondor, &hellip;</span></div>
     </div>
     <p class="text-center" style="margin:0;"><span class="tag">tools</span> functions the LLM calls &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag teal">resources</span> data it reads &nbsp;&nbsp;&nbsp;&nbsp;<span class="tag slate">prompts</span> reusable templates</p>
   </div>
@@ -406,18 +407,21 @@
     Here's the picture behind that MCP-server card. The Model Context Protocol is an open protocol, originally from
     Anthropic, now with a public spec and SDKs everywhere. The assistant, whatever it is, Claude,
     Gemini CLI, an editor, speaks MCP to a server someone writes. That server can run on your laptop
-    or be hosted at a facility, and it talks to what we already have: rucio for datasets, AMI for
-    metadata, HTCondor for batch.
+    or be hosted at a facility, and it talks to what we already have: a Python package, a
+    database, a batch system like HTCondor.
     The short version: it's a standard way to put a facility service in front of any model, the
-    same way you'd put an API in front of a schedd. Tools are the primitive that matters in practice: typed functions the
+    same way you'd put a REST API in front of a database. Tools are the primitive that matters in practice: typed functions the
     model can call, described by a name, a schema, and a docstring. Not prompt engineering, not a
     custom model: ordinary interface design for an unusual caller.
   </aside>
 </section>
 
-<!-- BACKUP: what an MCP server around an existing Python project looks like -->
+</section>
+
+<!-- WHAT AN MCP SERVER AROUND AN EXISTING PYTHON PROJECT LOOKS LIKE (stack: +capabilities, +stay-quiet BACKUP) -->
+<section>
 <section id="what-is-mcp-build">
-  <h2>Around an existing Python project <span class="accent">&middot; backup</span></h2>
+  <h2>An MCP server is <span class="accent">a Python function</span></h2>
   <div class="content" style="gap:14px;">
     <div style="display:grid; grid-template-columns: 1.1fr 1fr; gap:24px; align-items:start;">
       <div>
@@ -438,7 +442,7 @@ client = Client()
         client.list_dids(scope, {"name": pattern}))
 
 mcp.run()</code></pre>
-        <p class="text-muted" style="font-size:12pt; margin-top:4px;">rucio-mcp started from this barebones structure</p>
+        <p class="text-muted" style="font-size:12pt; margin-top:4px;">rucio-mcp started from this structure. <a href="https://rucio.cern.ch">Rucio</a>: open-source data management for ATLAS, CMS, DUNE, &hellip;</p>
       </div>
       <div>
         <ul style="margin-top:6px;">
@@ -451,8 +455,9 @@ mcp.run()</code></pre>
     </div>
   </div>
   <aside class="notes">
-    Backup, for the "how do I start" question. This is the barebones structure rucio-mcp started
-    from: FastMCP, the native Rucio client, one decorated function. The decorator turns the
+    For a Python crowd, this is the slide that matters. This is the barebones structure rucio-mcp
+    started from. Rucio is the open-source data-management system ATLAS, CMS, DUNE and others use
+    to track where every file lives. FastMCP, the native Rucio client, one decorated function. The decorator turns the
     signature into the JSON schema and the docstring into the description. Point at the left and
     the right together: the name, the two typed parameters, and that docstring are literally
     everything the LLM knows about this tool, which is why the docstring is API surface.
@@ -462,13 +467,10 @@ mcp.run()</code></pre>
     Hosting it for other people is where the rest of this talk begins.
   </aside>
 </section>
-</section>
 
-<!-- CAPABILITIES AND KNOWLEDGE (stack: +stay-quiet BACKUP) -->
-<section>
-
-<!-- CAPABILITIES AND KNOWLEDGE: MCP = hands, skills = expertise (AMG Weekly slide 7) -->
+<!-- BACKUP: CAPABILITIES AND KNOWLEDGE: MCP = hands, skills = expertise -->
 <section id="capabilities">
+  <p class="kicker">Backup</p>
   <h2>Capabilities <span class="accent">and</span> knowledge</h2>
   <div class="content" style="justify-content:center; gap:18px;">
     <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:22px; align-items:stretch;">
@@ -494,7 +496,7 @@ mcp.run()</code></pre>
   </div>
   <div class="footnote">&ldquo;Towards Agentic Analysis&rdquo;, ATLAS AMG Weekly, 2026-09-04 &middot; <a href="https://github.com/usatlas/marketplace">github.com/usatlas/marketplace</a></div>
   <aside class="notes">
-    Two halves of furnishing context. MCP servers give the agent arms and hands: it can do things,
+    Backup, if someone asks how skills fit in. Two halves of furnishing context. MCP servers give the agent arms and hands: it can do things,
     submit jobs, find datasets, and learn things about your files and the facility. Skills give it
     expertise: the USATLAS marketplace has skills for how the BNL and UChicago facilities work, for
     the ATLAS toolchain from Rucio and AMI through pyhf, cabinetry and HistFitter, and for generic
@@ -551,26 +553,27 @@ mcp.run()</code></pre>
       <div class="card teal"><h3><i class="fa-solid fa-store"></i> Marketplace</h3>
         <p>One-line install of facility + experiment skills.</p></div>
       <div class="card"><h3><i class="fa-solid fa-plug"></i> Data MCPs</h3>
-        <p><code>rucio-mcp</code>, <code>ami-mcp</code>, ATLAS OpenSearch. Rucio serves <strong>ATLAS, CMS, DUNE, ESCAPE</strong>.</p></div>
+        <p>Where every file lives (<code>rucio-mcp</code>, serving <strong>ATLAS, CMS, DUNE, ESCAPE</strong>), dataset metadata, document search.</p></div>
       <div class="card teal"><h3><i class="fa-solid fa-server"></i> Batch: <code>condor-mcp</code></h3>
         <p>Submit, watch, and debug HTCondor jobs, as yourself.</p></div>
       <div class="card"><h3><i class="fa-solid fa-table-columns"></i> Columnar: <code>servicex-mcp</code></h3>
-        <p>Submit and track ServiceX transforms.</p></div>
+        <p>Ask ServiceX for just the columns you need.</p></div>
       <div class="card teal"><h3><i class="fa-solid fa-book-open"></i> Jupyter MCP</h3>
-        <p>Start and drive a live AF notebook from any client.</p></div>
+        <p>Start and drive a live notebook from any client.</p></div>
     </div>
   </div>
   <div class="footnote"><a href="https://mcp-portal.af.uchicago.edu/">mcp-portal.af.uchicago.edu</a> &middot; usage observability: <a href="https://grafana.af.uchicago.edu/d/rucio-mcp-01/rucio-mcp">Grafana</a> (Prometheus metrics per site/tool).</div>
   <aside class="notes">
-    A quick tour of what runs at the UChicago AF today, for about a thousand users. I'll show the
-    shape rather than every screen; ask me about any of these in questions.
+    A quick tour of what runs at the UChicago Analysis Facility today, for about a thousand users.
+    I'll show the shape rather than every screen; ask me about any of these in questions.
     Managed context: a system-wide CLAUDE.md and an allow-list of safe commands, shipped by config
-    management, so the facility sets the guardrails, not each user. A marketplace with one-line
-    installs of facility and experiment skills. Then the MCP servers behind the gateway: Rucio and
-    AMI for data and metadata, and ATLAS OpenSearch through a small bridge that does the Kerberos
-    login CERN requires. The Rucio one already serves ATLAS, CMS, DUNE, and ESCAPE. condor-mcp for
-    batch jobs, servicex-mcp for columnar data delivery, and a Jupyter MCP that starts and drives a
-    live notebook. You'll see most of these in the demo.
+    management. Those are the road guards from the mountain: useful for keeping a cooperative
+    agent on track, not a security boundary. A marketplace with one-line installs of facility and
+    experiment skills. Then the MCP servers behind the gateway. Data: where every file lives,
+    through Rucio, which already serves ATLAS, CMS, DUNE, and ESCAPE; dataset metadata; and a
+    search over experiment documentation. Batch jobs through HTCondor. ServiceX, which delivers
+    just the columns you ask for instead of whole files. And a Jupyter MCP that starts and drives
+    a live notebook. You'll see some of these in the demo.
   </aside>
 </section>
 
@@ -612,64 +615,64 @@ mcp.run()</code></pre>
 </section>
 </section>
 
-<!-- FACILITY-NATIVE MCP SERVER: the three requirements (AMG Weekly) -->
+<!-- FACILITY-NATIVE MCP SERVER: the three requirements -->
 <section id="facility-native">
   <h2>A <span class="accent">facility-native</span> MCP server must be&hellip;</h2>
   <div class="content" style="justify-content:center; gap:18px;">
     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:18px;">
       <div class="card">
         <h3><i class="fa-solid fa-plug card-icon" style="font-size:15pt;"></i> Convenient</h3>
-        <p style="font-size:14pt;">No extra barriers for analyzers*; self-service access to what the facility already offers.</p>
+        <p style="font-size:14pt;">No extra barriers for researchers*; self-service access to what the facility already offers.</p>
       </div>
       <div class="card">
         <h3><i class="fa-solid fa-lock card-icon" style="font-size:15pt;"></i> Secure</h3>
-        <p style="font-size:14pt;">Never leak your credentials to the agent; never leak sensitive experiment data**.</p>
+        <p style="font-size:14pt;">Never leak your credentials to the agent; never leak sensitive data**.</p>
       </div>
       <div class="card">
         <h3><i class="fa-solid fa-chart-column card-icon" style="font-size:15pt;"></i> Auditable</h3>
         <p style="font-size:14pt;">Telemetry on usage: which tools get used, which don't.</p>
       </div>
     </div>
-    <p class="text-muted" style="font-size:12.5pt; margin:0;">*apart from having your own LLM assistant &nbsp;&middot;&nbsp; **depends on the experiment&rsquo;s guidance</p>
+    <p class="text-muted" style="font-size:12.5pt; margin:0;">*apart from having your own LLM assistant &nbsp;&middot;&nbsp; **as your project&rsquo;s data policy defines it</p>
   </div>
-  <div class="footnote">&ldquo;Towards Agentic Analysis&rdquo;, ATLAS AMG Weekly, 2026-09-04</div>
   <aside class="notes">
-    Before I show you the live thing: what does a facility-native MCP server need? Three requirements. Convenient: an analyzer shouldn't need
+    Before I show you the live thing: what does a facility-native MCP server need? Three requirements. Convenient: a researcher shouldn't need
     anything beyond their own assistant, and access should be self-service to things the facility
-    already provides. Secure: your credentials never reach the agent, and sensitive experiment data
-    doesn't leak, where "sensitive" is whatever your experiment's guidance says. And auditable:
+    already provides. Secure: your credentials never reach the agent, and sensitive data
+    doesn't leak, where "sensitive" is whatever your project's data policy says. That's the
+    off-the-mountain picture. And auditable:
     we want telemetry on which tools actually get used, both for security and to know what to build.
   </aside>
 </section>
 
 <!-- LIVE DEMO: the AF MCP Platform -->
 <section id="demo" class="section-divider" data-state="is-section-divider">
-  <p class="kicker">live &middot; the UChicago AF</p>
+  <p class="kicker">live &middot; the UChicago Analysis Facility</p>
   <h1>Demo</h1>
   <div style="background:#15171c; color:#e8e8e8; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.25); font-family:var(--font-mono, monospace); padding:14px 22px; margin-top:22px; text-align:left;">
-    <p style="margin:0; font-size:14pt; color:#e8e8e8;"><span style="color:#7fd1b9;">$</span> claude mcp add --transport http atlas-af https://mcp.af.uchicago.edu/mcp</p>
+    <p style="margin:0; font-size:14pt; color:#e8e8e8;"><span style="color:#7fd1b9;">$</span> claude mcp add --transport http uchicago-af https://mcp.af.uchicago.edu/mcp</p>
   </div>
-  <p style="font-size:15pt; margin-top:16px; color:#f3e6e6;">One prompt: submit an HTCondor job &middot; start a Jupyter server &middot; whoami &middot; service catalog &middot; AMI &middot; Rucio &middot; ATLAS OpenSearch &middot; watch the job finish</p>
+  <p style="font-size:15pt; margin-top:16px; color:#f3e6e6;">One prompt: submit an HTCondor job &middot; start a Jupyter server &middot; whoami &middot; service catalog &middot; batch pool &middot; rate limits &middot; watch the job finish &middot; my usage</p>
   <p style="font-size:13.5pt; margin-top:8px; color:#f3e6e6;"><i class="fa-solid fa-sliders"></i> This is <strong>analysis</strong> work. The same gateway is configured for <strong>operations</strong>: which services, tools, and permissions is Helm values.</p>
-  <p style="font-size:16pt; margin-top:10px;"><a href="https://mcp-portal.af.uchicago.edu/" style="color:#f3e6e6;">mcp-portal.af.uchicago.edu</a> &middot; <a href="https://gist.github.com/kratsg/6956cf796e269c5d13cb2835e72ee664" style="color:#f3e6e6;">the demo prompt</a></p>
+  <p style="font-size:16pt; margin-top:10px;"><a href="https://mcp-portal.af.uchicago.edu/" style="color:#f3e6e6;">mcp-portal.af.uchicago.edu</a> &middot; <a href="https://github.com/kratsg/2026-12-02-doepy/blob/main/demo-prompt.md" style="color:#f3e6e6;">the demo prompt</a></p>
   <aside class="notes">
     Switch to the portal and the terminal here. Keep it to about five or six minutes.
     Portal first, about a minute: mcp-portal.af.uchicago.edu. Log in with the facility identity.
     The catalog shows the services behind the gateway; entitlements shows which permissions my
-    groups give me; identities is where I link the experiment accounts the credential services
+    groups give me; identities is where I link the outside accounts the credential services
     need; tokens is where I'd mint a scoped personal access token for a client that can't do
     OAuth; usage shows my calls. Keep that page in mind, it comes back on the permissions slide.
-    Then the terminal. That one line is the whole client-side setup: add the facility as an MCP server, log in
-    with the facility identity, and the assistant sees only the tools I'm allowed to use.
-    Then one prompt, the gist linked on the slide. It starts the slow things first: submit a
-    ten-second sleep job to HTCondor, and start a small Jupyter server. While those run, the
-    read-only tour: whoami, with my IdP groups and effective permissions; the live service
-    catalog; an AMI cross-section and dataset lookup; where Rucio has the replicas; and a
-    search of the ATLAS OpenSearch graph through the Kerberos bridge. Then close the loop:
-    watch the condor job finish, and query which slot it ran on, the queue wait, runtime and
-    exit code, and check the Jupyter server's status.
-    The point to say out loud: every one of those calls was me, with a credential minted for
-    one service and thrown away, and no token in the agent.
+    Then the terminal, on my laptop. That's the agent off the mountain. That one line is the
+    whole client-side setup: add the facility as an MCP server, log in with the facility
+    identity, and the assistant sees only the tools I'm allowed to use.
+    Then one prompt, linked on the slide. It starts the slow things first: submit a ten-second
+    sleep job to HTCondor, and start a small Jupyter server. While those run, the read-only tour:
+    whoami, with my groups and what they let me do; the live service catalog; a summary of the
+    batch pool; and the rate limits that apply to me. Then close the loop: watch the condor job
+    finish, and query which slot it ran on, the queue wait, runtime and exit code, check the
+    Jupyter server's status, and pull my own usage for today, which is the audit trail.
+    The point to say out loud: every one of those calls was me, through the one road, with a
+    credential minted for one service and thrown away, and nothing on my laptop to steal.
     Before leaving the demo, say it plainly: this was analysis work, because that's what our users
     do. Nothing in the gateway is analysis-specific. Which services sit behind it, which tools are
     exposed, and who may call them is configuration, so the same platform serves operations work.
